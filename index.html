@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>정민주 | 포트폴리오 · Jeong Minju</title>
+  <meta name="description" content="고려대학교 불어불문학과(전 식품자원경제학과 복수전공) 정민주의 개인 포트폴리오 — 자기소개, 프로젝트, Neo4j 지식그래프 데이터 탐색" />
+  <meta property="og:title" content="정민주 | 포트폴리오" />
+  <meta property="og:description" content="언어와 디자인, 그리고 데이터를 연결하는 정민주의 포트폴리오입니다." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/vis-network@9.1.9/standalone/umd/vis-network.min.js" defer></script>
+  <style>
+    :root{
+      --bg:#ffffff;--surface:#fafafa;--surface2:#f4f4f5;--surface3:#e4e4e7;
+      --bd:#e4e4e7;--bd2:#f0f0f2;--bd-strong:#d4d4d8;
+      --ink:#111113;--ink2:#52525b;--muted:#71717a;
+      --accent:#111113;--accent-hover:#27272a;
+      --sans:"Plus Jakarta Sans","Noto Sans KR",-apple-system,BlinkMacSystemFont,sans-serif;
+      --serif:"Fraunces","Noto Sans KR",serif;
+      --mono:"JetBrains Mono",ui-monospace,monospace;
+      --sh:0 1px 2px rgba(0,0,0,.03),0 8px 24px rgba(0,0,0,.04);
+      --ease:cubic-bezier(.16,1,.3,1);
+    }
+    *,*::before,*::after{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:84px}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+    body{margin:0;font-family:var(--sans);font-size:16px;line-height:1.65;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;word-break:keep-all}
+    a{color:inherit;text-decoration:none} button,input{font-family:inherit}
+    :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+    .tabular-nums{font-variant-numeric:tabular-nums}
+
+    /* 상단 고정 내비게이션 */
+    .site-header{position:fixed;inset:0 0 auto;height:64px;z-index:100;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--bd)}
+    .header-inner,.section-block,.site-footer{max-width:1160px;margin:0 auto;padding:0 24px}
+    .header-inner{height:100%;display:flex;align-items:center;justify-content:space-between;gap:24px}
+    .brand-home{display:inline-flex;align-items:center;min-height:40px;font-size:1.05rem;font-weight:700;letter-spacing:-.025em;color:var(--ink);white-space:nowrap;transition:opacity 180ms var(--ease)}
+    .brand-home:hover{opacity:.72}
+    .nav-links{display:flex;align-items:center;gap:28px;flex-shrink:0}
+    .nav-link{position:relative;display:inline-flex;align-items:center;min-height:40px;font-size:.925rem;font-weight:500;color:var(--ink2);white-space:nowrap;transition:color 180ms var(--ease)}
+    .nav-link::after{content:"";position:absolute;left:0;right:0;bottom:8px;height:1.5px;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform 180ms var(--ease)}
+    .nav-link:hover,.nav-link.is-active{color:var(--ink)}
+    .nav-link.is-active{font-weight:600}
+    .nav-link:hover::after,.nav-link.is-active::after{transform:scaleX(1)}
+
+    /* 공통 섹션 구조 */
+    .main-wrap{padding-top:64px}
+    .section-block{padding:76px 24px}
+    .about-section{padding-top:56px}
+    .section-divider{border:0;border-top:1px solid var(--bd);margin:0}
+    .section-header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:36px}
+    .section-kicker,.hero-kicker{font-size:.84rem;font-weight:600;color:var(--muted);letter-spacing:-.01em;margin-bottom:8px}
+    .hero-kicker{font-size:.88rem;margin-bottom:14px}
+    .section-title{margin:0;font-size:clamp(1.6rem,2.4vw,2.05rem);font-weight:700;letter-spacing:-.03em;line-height:1.25}
+    .section-subtitle{margin:8px 0 0;font-size:.97rem;color:var(--ink2);max-width:64ch}
+
+    /* 버튼 */
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 20px;border-radius:8px;font-size:.9rem;font-weight:600;border:1px solid transparent;cursor:pointer;white-space:nowrap;transition:all 180ms var(--ease)}
+    .btn:active{transform:translateY(1px)}
+    .btn-primary{background:var(--accent);color:#fff}
+    .btn-primary:hover{background:var(--accent-hover)}
+    .btn-secondary{background:var(--surface2);color:var(--ink);border-color:var(--bd)}
+    .btn-secondary:hover{background:var(--surface3)}
+    .btn-ghost{background:#fff;color:var(--ink2);border-color:var(--bd)}
+    .btn-ghost:hover{color:var(--ink);border-color:var(--bd-strong);background:var(--surface)}
+
+    /* Hero */
+    .hero-split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.9fr);gap:48px;align-items:stretch}
+    .hero-copy{display:flex;flex-direction:column;justify-content:center;padding:8px 0}
+    .hero-title{margin:0 0 20px;font-size:clamp(2rem,3.5vw,3rem);font-weight:700;line-height:1.24;letter-spacing:-.035em;text-wrap:balance}
+    .hero-title .editorial-accent{font-family:var(--serif);font-weight:600;color:var(--ink)}
+    .hero-lead{margin:0 0 28px;font-size:1.03rem;line-height:1.75;color:var(--ink2);max-width:58ch}
+    .hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+
+    /* 모노크롬 프로필 프레임 */
+    .hero-media-frame{background:var(--surface);border:1px solid var(--bd);border-radius:16px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+    .hero-image-box{position:relative;width:100%;flex:1 1 auto;min-height:300px;border-radius:10px;background:#fff;border:1px solid var(--bd2);overflow:hidden;display:flex;align-items:center;justify-content:center}
+    .hero-image-box img{width:100%;height:100%;max-height:400px;object-fit:cover;object-position:center 22%;display:block}
+    .hero-image-fallback{display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:40px 24px;text-align:center;width:100%;height:100%;background:var(--surface)}
+    .hero-image-fallback.is-visible{display:flex}
+    .fallback-monogram{width:72px;height:72px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:1.55rem;font-weight:600}
+    .hero-media-caption{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:.84rem;font-weight:600;color:var(--ink2);padding:2px 4px}
+    .hero-media-sub{font-family:var(--mono);font-size:.78rem;font-weight:500;color:var(--muted)}
+
+    /* 4열 요약 스트립 */
+    .summary-strip{margin-top:44px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--bd);border-radius:12px;background:var(--surface);overflow:hidden}
+    .summary-cell{padding:20px 22px;border-right:1px solid var(--bd);transition:background-color 180ms var(--ease)}
+    .summary-cell:last-child{border-right:none}
+    .summary-cell:hover{background:#fff}
+    .summary-label{font-size:.78rem;font-weight:500;color:var(--muted);margin-bottom:6px}
+    .summary-value{font-size:.96rem;font-weight:600;color:var(--ink)}
+
+    /* 상세 프로필 & 연락처 */
+    .about-details-grid{margin-top:36px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:28px;align-items:start}
+    .panel-card,.project-card,.explorer-toolbar,.graph-stage,.inspector-panel{background:#fff;border:1px solid var(--bd);border-radius:12px}
+    .panel-card,.project-card{padding:28px;box-shadow:var(--sh)}
+    .panel-heading{margin:0 0 20px;font-size:1.08rem;font-weight:700;letter-spacing:-.02em}
+    .timeline-list{list-style:none;margin:0;padding:0}
+    .timeline-item{padding:16px 0;border-top:1px solid var(--bd2);display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;align-items:baseline}
+    .timeline-item:first-child{border-top:none;padding-top:0}
+    .timeline-item:last-child{padding-bottom:0}
+    .timeline-period{font-family:var(--mono);font-size:.82rem;color:var(--muted)}
+    .timeline-title{font-weight:600;font-size:.97rem;margin-bottom:4px}
+    .timeline-desc{font-size:.9rem;color:var(--ink2);margin:0}
+    .profile-kv-grid{margin-top:24px;padding-top:20px;border-top:1px solid var(--bd);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}
+    .kv-item{display:flex;flex-direction:column;gap:2px}
+    .kv-key{font-size:.78rem;color:var(--muted)}
+    .kv-val{font-size:.93rem;font-weight:600;color:var(--ink)}
+    .contact-stack{display:flex;flex-direction:column;gap:10px}
+    .contact-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:8px;background:var(--surface);border:1px solid var(--bd2);transition:all 180ms var(--ease)}
+    .contact-row:hover{background:var(--surface2);border-color:var(--bd-strong)}
+    .contact-info{min-width:0}
+    .contact-type{font-size:.78rem;color:var(--muted);margin-bottom:2px}
+    .contact-value{font-size:.93rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .contact-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+    .mini-btn{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:6px 12px;font-size:.82rem;font-weight:600;border-radius:6px;border:1px solid var(--bd);background:#fff;color:var(--ink);cursor:pointer;white-space:nowrap;transition:all 160ms var(--ease)}
+    .mini-btn:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+
+    /* 프로젝트 */
+    .filter-segmented{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;padding:4px;background:var(--surface2);border:1px solid var(--bd);border-radius:10px}
+    .filter-tab{min-height:36px;padding:6px 14px;border:none;border-radius:7px;background:transparent;color:var(--ink2);font-size:.85rem;font-weight:600;cursor:pointer;white-space:nowrap;transition:all 160ms var(--ease)}
+    .filter-tab:hover{color:var(--ink)}
+    .filter-tab.is-active{background:var(--ink);color:#fff}
+    .projects-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+    .project-card{display:flex;flex-direction:column;justify-content:space-between;gap:20px;transition:transform 200ms var(--ease),border-color 200ms var(--ease)}
+    .project-card:hover{transform:translateY(-2px);border-color:var(--ink)}
+    .project-meta{font-size:.82rem;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+    .project-title{margin:0 0 10px;font-size:1.18rem;font-weight:700;letter-spacing:-.02em;line-height:1.35}
+    .project-summary{margin:0;font-size:.94rem;line-height:1.68;color:var(--ink2)}
+    .project-footer{padding-top:16px;border-top:1px solid var(--bd2);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+    .project-stack{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+    .project-card-actions{display:flex;align-items:center;gap:8px}
+
+    /* Neo4j 데이터 탐색기 */
+    .explorer-surface{background:var(--surface);border-top:1px solid var(--bd);border-bottom:1px solid var(--bd)}
+    .explorer-toolbar{padding:18px 20px;margin-bottom:20px;display:flex;flex-direction:column;gap:14px}
+    .toolbar-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+    .search-box-wrap{position:relative;flex:1 1 280px;max-width:420px}
+    .search-input{width:100%;min-height:40px;padding:8px 36px 8px 14px;border-radius:8px;border:1px solid var(--bd);background:var(--surface);color:var(--ink);font-size:.9rem}
+    .search-input:focus{outline:none;border-color:var(--ink);background:#fff}
+    .search-clear-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:transparent;color:var(--muted);cursor:pointer;width:28px;height:28px;display:none;align-items:center;justify-content:center;border-radius:6px}
+    .search-clear-btn.is-visible{display:inline-flex}
+    .search-results-dropdown{position:absolute;top:calc(100% + 6px);left:0;right:0;max-height:260px;overflow-y:auto;background:#fff;border:1px solid var(--bd-strong);border-radius:8px;box-shadow:0 20px 50px rgba(0,0,0,.12);z-index:40;display:none}
+    .search-results-dropdown.is-open{display:block}
+    .search-result-item{width:100%;text-align:left;border:none;border-bottom:1px solid var(--bd2);background:#fff;padding:10px 14px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.88rem;color:var(--ink)}
+    .search-result-item:last-child{border-bottom:none}
+    .search-result-item:hover{background:var(--surface2)}
+    .search-result-meta{font-size:.78rem;color:var(--muted);white-space:nowrap}
+    .toolbar-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+    .context-toggle{display:inline-flex;align-items:center;gap:8px;font-size:.84rem;color:var(--ink2);cursor:pointer;user-select:none;padding:4px 6px}
+    .context-toggle input{accent-color:var(--ink);width:16px;height:16px;cursor:pointer}
+    .explorer-workspace{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);gap:20px;align-items:start}
+    .graph-stage{position:relative;overflow:hidden;display:flex;flex-direction:column}
+    .graph-legend-bar{padding:12px 16px;border-bottom:1px solid var(--bd2);background:var(--surface);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;font-size:.8rem;color:var(--ink2)}
+    .legend-items{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+    .legend-item{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+    .legend-swatch{width:10px;height:10px;border-radius:3px;display:inline-block;flex-shrink:0;border:1px solid rgba(0,0,0,.22)}
+    #neo4j-network{width:100%;height:536px;background:#fff;overflow:hidden}
+    .graph-zoom-controls{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;gap:6px;z-index:10}
+    .zoom-btn{width:38px;height:38px;border-radius:8px;border:1px solid var(--bd);background:rgba(255,255,255,.95);color:var(--ink);font-size:1.05rem;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+    .zoom-btn:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+    .graph-fallback-notice{display:none;padding:32px;text-align:center;color:var(--ink2);font-size:.94rem}
+    .graph-fallback-notice.is-visible{display:block}
+    .inspector-panel{padding:22px;display:flex;flex-direction:column;gap:18px;max-height:580px;overflow-y:auto}
+    .inspector-head{padding-bottom:14px;border-bottom:1px solid var(--bd2)}
+    .inspector-kicker{font-size:.78rem;font-weight:600;color:var(--muted);margin-bottom:4px}
+    .inspector-title{margin:0;font-size:1.15rem;font-weight:700;line-height:1.35}
+    .inspector-sub{margin:4px 0 0;font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+    .prop-table{width:100%;border-collapse:collapse;font-size:.87rem}
+    .prop-table th,.prop-table td{padding:9px 10px;border-bottom:1px solid var(--bd2);text-align:left;vertical-align:top}
+    .prop-table th{width:38%;font-weight:600;color:var(--muted);font-family:var(--mono);font-size:.78rem}
+    .prop-table td{font-weight:500}
+    .neighbor-section-title{margin:0 0 10px;font-size:.86rem;font-weight:700}
+    .neighbor-list{display:flex;flex-direction:column;gap:6px}
+    .neighbor-btn{width:100%;text-align:left;padding:9px 12px;border-radius:8px;border:1px solid var(--bd2);background:var(--surface);color:var(--ink);font-size:.85rem;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;transition:all 150ms var(--ease)}
+    .neighbor-btn:hover{background:var(--surface2);border-color:var(--bd-strong)}
+    .neighbor-rel{font-family:var(--mono);font-size:.74rem;color:var(--muted);white-space:nowrap}
+    .quick-picks{display:flex;flex-wrap:wrap;gap:8px}
+    .quick-pick-btn{min-height:36px;padding:6px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--surface);color:var(--ink);font-size:.83rem;font-weight:600;cursor:pointer;transition:all 150ms var(--ease)}
+    .quick-pick-btn:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+
+    /* 모달 · 토스트 · 푸터 */
+    .modal-backdrop{position:fixed;inset:0;z-index:200;background:rgba(17,17,19,.45);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px}
+    .modal-backdrop.is-open{display:flex}
+    .modal-dialog{width:100%;max-width:640px;max-height:88vh;overflow-y:auto;background:#fff;border:1px solid var(--bd);border-radius:16px;padding:32px;box-shadow:0 24px 60px rgba(0,0,0,.18);position:relative}
+    .modal-close-btn{position:absolute;top:20px;right:20px;width:40px;height:40px;border-radius:8px;border:1px solid var(--bd);background:var(--surface);color:var(--ink);font-size:1.1rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+    .modal-close-btn:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+    .modal-highlights{margin:20px 0 0;padding-left:20px;color:var(--ink2);font-size:.94rem}
+    .modal-highlights li{margin-bottom:8px}
+    .toast-msg{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;font-size:.88rem;font-weight:500;opacity:0;pointer-events:none;z-index:300;transition:opacity 180ms var(--ease),transform 180ms var(--ease)}
+    .toast-msg.is-visible{opacity:1;transform:translateX(-50%) translateY(0)}
+    .site-footer{padding:32px 24px 48px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;font-size:.85rem;color:var(--muted)}
+
+    @media(max-width:980px){
+      .hero-split,.about-details-grid,.projects-grid,.explorer-workspace{grid-template-columns:1fr}
+      .summary-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .summary-cell:nth-child(2n){border-right:none}
+      .summary-cell:nth-child(-n+2){border-bottom:1px solid var(--bd)}
+      #neo4j-network{height:410px}.inspector-panel{max-height:none}
+    }
+    @media(max-width:600px){
+      .header-inner{padding:0 16px;gap:12px}.nav-links{gap:16px}.nav-link{font-size:.85rem}
+      .section-block{padding:48px 16px}.about-section{padding-top:32px}
+      .panel-card,.project-card,.modal-dialog{padding:20px}
+      .summary-strip,.profile-kv-grid{grid-template-columns:1fr}
+      .summary-cell{border-right:none;border-bottom:1px solid var(--bd)}.summary-cell:last-child{border-bottom:none}
+      .timeline-item{grid-template-columns:1fr;gap:4px}
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#about" class="brand-home" id="home-logo-btn">정민주</a>
+      <nav class="nav-links" aria-label="주 메뉴">
+        <a href="#about" class="nav-link is-active" data-nav="about">자기소개</a>
+        <a href="#projects" class="nav-link" data-nav="projects">프로젝트</a>
+        <a href="#explorer" class="nav-link" data-nav="explorer">데이터 탐색</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <section id="about" class="section-block about-section" aria-labelledby="about-heading">
+      <div class="hero-split">
+        <div class="hero-copy">
+          <div class="hero-kicker" id="hero-kicker"></div>
+          <h1 class="hero-title" id="about-heading"></h1>
+          <p class="hero-lead" id="hero-lead"></p>
+          <div class="hero-actions" id="hero-actions"></div>
+        </div>
+        <div class="hero-media-frame">
+          <div class="hero-image-box">
+            <img id="profile-avatar-img" src="" alt="정민주 프로필 이미지" referrerpolicy="no-referrer" />
+            <div class="hero-image-fallback" id="profile-avatar-fallback">
+              <div class="fallback-monogram">MJ</div>
+              <div style="font-weight:600;color:var(--ink);">정민주 · Jeong Minju</div>
+              <div style="font-size:.84rem;color:var(--muted);">고려대학교 불어불문학과</div>
+            </div>
+          </div>
+          <div class="hero-media-caption"><span id="media-caption-left"></span><span class="hero-media-sub" id="media-caption-right"></span></div>
+        </div>
+      </div>
+      <div class="summary-strip" id="summary-strip"></div>
+      <div class="about-details-grid">
+        <div class="panel-card"><h2 class="panel-heading">학력 및 주요 프로필</h2><ul class="timeline-list" id="timeline-list"></ul><div class="profile-kv-grid" id="preferences-grid"></div></div>
+        <div class="panel-card"><h2 class="panel-heading">연락 방법 및 외부 아카이브</h2><div class="contact-stack" id="contact-stack"></div></div>
+      </div>
+    </section>
+
+    <hr class="section-divider" />
+
+    <section id="projects" class="section-block" aria-labelledby="projects-heading">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">프로젝트 및 활동 이력</div>
+          <h2 class="section-title" id="projects-heading">데이터 모델링과 디자인의 접점</h2>
+          <p class="section-subtitle">디지털인문학 교과 활동과 캠퍼스 문화 데이터 구조화, 위키 기반 웹 아카이빙 작업을 기록했습니다.</p>
+        </div>
+        <div class="filter-segmented" id="project-filters" role="tablist" aria-label="프로젝트 분류 필터"></div>
+      </div>
+      <div class="projects-grid" id="projects-grid"></div>
+    </section>
+
+    <div class="explorer-surface">
+      <section id="explorer" class="section-block" aria-labelledby="explorer-heading">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">Neo4j 지식 그래프 탐색기</div>
+            <h2 class="section-title" id="explorer-heading">고려대학교 대동제(KUdyssey · Kulimax) 관계망</h2>
+            <p class="section-subtitle">2025 KUdyssey와 2026 Kulimax 축제의 일자, 초청 아티스트, 학생참여주체, 외부 조직 간 연결 구조를 직접 탐색해 보세요.</p>
+          </div>
+        </div>
+        <div class="explorer-toolbar">
+          <div class="toolbar-row">
+            <div class="search-box-wrap">
+              <input type="search" id="graph-search-input" class="search-input" placeholder="노드 이름, 장르, 업종, 단체유형 검색 (예: IVE, 고양이, 식음료)" autocomplete="off" aria-label="그래프 노드 검색" />
+              <button type="button" id="graph-search-clear" class="search-clear-btn" aria-label="검색어 지우기">✕</button>
+              <div id="graph-search-dropdown" class="search-results-dropdown" role="listbox" aria-label="검색 결과"></div>
+            </div>
+            <div class="toolbar-actions">
+              <label class="context-toggle"><input type="checkbox" id="keep-structure-toggle" checked /><span>연결 축제·일자 함께 보기</span></label>
+              <button type="button" class="mini-btn" id="btn-fit-graph">전체 맞춤</button>
+              <button type="button" class="mini-btn" id="btn-toggle-physics">물리엔진 일시정지</button>
+              <button type="button" class="mini-btn" id="btn-reset-graph">초기화</button>
+            </div>
+          </div>
+          <div class="toolbar-row">
+            <div class="filter-segmented" id="label-filter-bar" role="group" aria-label="노드 라벨 필터"></div>
+            <div class="filter-segmented" id="festival-filter-bar" role="group" aria-label="축제 연도 필터"></div>
+          </div>
+        </div>
+        <div class="explorer-workspace">
+          <div class="graph-stage">
+            <div class="graph-legend-bar">
+              <div class="legend-items">
+                <span class="legend-item"><span class="legend-swatch" style="background:#111113;"></span>축제</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#52525b;"></span>일자</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#d4d4d8;"></span>연예인</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#f4f4f5;"></span>학생참여주체</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#a1a1aa;"></span>조직</span>
+              </div>
+              <span class="tabular-nums" id="graph-visible-stats">표시 중: 노드 150 · 관계 242</span>
+            </div>
+            <div id="neo4j-network" aria-label="Neo4j 인터랙티브 그래프 캔버스"></div>
+            <div id="graph-fallback-notice" class="graph-fallback-notice">그래프 시각화 라이브러리(Vis.js)를 불러오는 중이거나 오프라인 상태입니다. 인터넷 연결을 확인한 뒤 새로고침해 주세요.</div>
+            <div class="graph-zoom-controls" aria-label="그래프 확대 축소">
+              <button type="button" class="zoom-btn" id="btn-zoom-in" aria-label="확대">+</button>
+              <button type="button" class="zoom-btn" id="btn-zoom-out" aria-label="축소">−</button>
+            </div>
+          </div>
+          <aside class="inspector-panel" id="node-inspector" aria-live="polite"></aside>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer"><span id="footer-copy"></span><span>단일 HTML 포트폴리오 · GitHub Pages 바로 배포 가능</span></footer>
+
+  <div class="modal-backdrop" id="project-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-dialog">
+      <button type="button" class="modal-close-btn" id="modal-close-btn" aria-label="모달 닫기">✕</button>
+      <div class="project-meta" id="modal-meta"></div>
+      <h3 class="project-title" id="modal-title" style="font-size:1.45rem;padding-right:40px;"></h3>
+      <p class="project-summary" id="modal-desc"></p>
+      <ul class="modal-highlights" id="modal-highlights"></ul>
+      <div style="margin-top:24px;display:flex;flex-wrap:wrap;gap:10px;" id="modal-actions"></div>
+    </div>
+  </div>
+  <div class="toast-msg" id="toast-msg" role="status" aria-live="polite"></div>
+
+  <script>
+    window.addEventListener("error", e => { if (e.message && e.message.includes("ResizeObserver loop")) e.stopImmediatePropagation(); });
+
+    /* ==========================================================================
+       PORTFOLIO_DATA: 개인 포트폴리오 데이터 (이력·연락처·프로젝트 수정 시 이 객체만 편집)
+       ========================================================================== */
+    const PORTFOLIO_DATA = {
+      // 1. 기본 프로필
+      profile: {
+        name: "정민주", englishName: "Jeong Minju",
+        kicker: "고려대학교 24학번 · 불어불문학과 · 식품자원경제학과(前)",
+        headline: "언어와 디자인, 데이터를 연결하는 정민주입니다.",
+        bio: "고려대학교에서 불어불문학을 전공하고 있으며(전 식품자원경제학과 복수전공), 인간 중심의 디자인을 탐구한 빅터 파파넥을 롤모델로 삼고 있습니다. Google Gemini를 비롯한 생성형 AI와 지식 그래프 기술을 활용해 디자인·MD 기획과 디지털인문학의 접점을 넓혀가고 있습니다.",
+        captionSub: "DESIGN · MD · ARCHIVE",
+        avatar: "/assets/aistudio/image_2235d073.png", // GitHub 업로드 시 './다룽지.jpg' 등으로 변경 가능 (없으면 아래 위키 이미지 자동 폴백)
+        avatarFallback: "https://dh.aks.ac.kr/~kimseoyun/wiki/images/thumb/5/5d/%EB%8B%A4%EB%A3%BD%EC%A7%80.jpg/500px-%EB%8B%A4%EB%A3%BD%EC%A7%80.jpg",
+        wikiUrl: "https://dh.aks.ac.kr/~kimseoyun/wiki/index.php/%EC%82%AC%EC%9A%A9%EC%9E%90:%EC%A0%95%EB%AF%BC%EC%A3%BC"
+      },
+      // 2. 핵심 요약 4열
+      summaryMetrics: [
+        { label: "소속 및 입학연도", value: "고려대학교 · 2024학번" },
+        { label: "전공 이력", value: "불어불문학과 · 식품자원경제학과(前)" },
+        { label: "관심 분야 · 롤모델", value: "디자인 / MD · 빅터 파파넥" },
+        { label: "MBTI · 주력 AI", value: "ENFP · Google Gemini" }
+      ],
+      // 3. 학력 및 활동 이력
+      timeline: [
+        { period: "2026 – 현재", title: "디지털인문학 응용 프로젝트 · 지식 그래프 & 웹 아카이빙", description: "Neo4j 기반 고려대학교 대동제(KUdyssey·Kulimax) 참여 생태계 데이터 모델링 및 MediaWiki 개인 아카이브 구축" },
+        { period: "2024 – 현재", title: "고려대학교 불어불문학과 (본전공, 24학번)", description: "인문학적 텍스트 독해력과 문화적 감수성을 바탕으로 디자인·MD 기획 및 브랜드 커뮤니케이션 역량 탐구" },
+        { period: "2024 – 2025", title: "고려대학교 식품자원경제학과 (前 복수전공)", description: "소비자 시장 구조와 산업 데이터를 정량적으로 바라보는 기초 경제 시각 습득" }
+      ],
+      // 4. 선호 및 관심사
+      preferences: [
+        { key: "MBTI", value: "ENFP" },
+        { key: "관심 직업 분야", value: "디자인 / MD" },
+        { key: "롤모델", value: "빅터 파파넥 (Victor Papanek)" },
+        { key: "가장 많이 쓰는 AI", value: "Google Gemini" },
+        { key: "관심 동아리 분과", value: "전시창작분과" },
+        { key: "활동 SNS", value: "인스타그램 (Instagram)" },
+        { key: "최애 소울푸드", value: "닭갈비" },
+        { key: "희망 여행지 · 근무조건", value: "크로아티아 · 형태/지역 무관" }
+      ],
+      // 5. 연락처 및 링크 (LinkedIn/GitHub URL 입력 후 enabled: true 로 변경)
+      contacts: [
+        { type: "구글 계정 · 이메일", label: "muduma05@gmail.com", url: "mailto:muduma05@gmail.com", copyText: "muduma05@gmail.com", actionLabel: "메일 보내기", enabled: true },
+        { type: "자기소개 위키 (원본)", label: "Digital Humanities Wiki — 사용자:정민주", url: "https://dh.aks.ac.kr/~kimseoyun/wiki/index.php/%EC%82%AC%EC%9A%A9%EC%9E%90:%EC%A0%95%EB%AF%BC%EC%A3%BC", actionLabel: "위키 열기", enabled: true },
+        { type: "비주얼 프로필 위키", label: "Digital Humanities Wiki — AI 정민주", url: "https://dh.aks.ac.kr/~kimseoyun/wiki/index.php/AI_%EC%A0%95%EB%AF%BC%EC%A3%BC", actionLabel: "페이지 열기", enabled: true },
+        { type: "활동 SNS", label: "인스타그램 (프로필 링크를 입력해 연결하세요)", url: "https://www.instagram.com/", actionLabel: "Instagram", enabled: true },
+        { type: "프로페셔널 네트워크 (LinkedIn)", label: "linkedin.com/in/your-handle", url: "", actionLabel: "LinkedIn", enabled: false },
+        { type: "코드 저장소 (GitHub)", label: "github.com/your-id", url: "", actionLabel: "GitHub", enabled: false }
+      ],
+      // 6. 프로젝트 목록
+      projects: [
+        {
+          id: "proj-ku-festival", category: "데이터·지식그래프", period: "2025 – 2026", role: "데이터 모델링 · 그래프 시각화",
+          title: "고려대학교 대동제(KUdyssey · Kulimax) 생태계 지식 그래프",
+          summary: "2025년 KUdyssey와 2026년 Kulimax 축제의 일자별 라인업, 학생참여주체(공연·비공연 부스), 외부 브랜드 조직을 Neo4j 그래프 DB로 구조화하여 연도별 참여 패턴과 다중 참여 주체를 시각화했습니다.",
+          stack: "Neo4j · JSON · Vis.js Network",
+          highlights: [
+            "총 150개 노드(축제 2, 일자 6, 연예인 31, 학생참여주체 84, 조직 27)와 242개 관계(HAS_DAY, PERFORMED_IN, OPERATED_BOOTH_IN) 구축",
+            "연예인(투모로우바이투게더, 아일릿 등) 및 학생단체(고려대학교고양이쉼터, 평화나비 등)의 2개년 연속 참여 허브 탐색 지원",
+            "포트폴리오 하단 '데이터 탐색' 섹션에서 라벨·연도 필터와 속성 검색으로 실시간 탐색 가능"
+          ],
+          exploreAction: { label: "그래프 탐색기에서 보기", festivalFilter: "all" }, externalUrl: ""
+        },
+        {
+          id: "proj-lst-ontology", category: "데이터·지식그래프", period: "2026.09", role: "온톨로지 설계 · 네트워크 스크립트",
+          title: "디지털인문학 응용 동료 네트워크 그래프 (정민주.lst)",
+          summary: "수업 수강생(인물)과 전공·입학년도·MBTI·자주 쓰는 AI(Gemini/ChatGPT) 및 SNS 간의 관계를 5종의 서술적 엣지로 정의해 MakeGraph 네트워크 데이터셋을 구축했습니다.",
+          stack: "MakeGraph LST · MediaWiki · 온톨로지",
+          highlights: ["인물 13명 및 학과·MBTI·AI 도구·SNS 등 속성 17개를 노드로 정의", "'입학년도이다', '소속이다', 'MBTI이다', '자주사용한다', '부전공한다' 5가지 관계 어휘 설계", "학우들 간의 공통 관심사 및 사용 도구 클러스터링 확인"],
+          externalUrl: "https://dh.aks.ac.kr/~kimseoyun/wiki/index.php/%EC%A0%95%EB%AF%BC%EC%A3%BC.lst"
+        },
+        {
+          id: "proj-ai-wiki", category: "웹·아카이빙", period: "2026.09", role: "비주얼 기획 · HTML/CSS 구성",
+          title: "MediaWiki 기반 비주얼 자기소개 아카이브 (AI 정민주)",
+          summary: "정적인 위키 표(wikitable)로 작성된 개인 프로필을 구조화된 정보 블록과 시각적 레이아웃으로 재해석하여 웹 페이지 형태로 아카이빙했습니다.",
+          stack: "HTML · CSS · MediaWiki",
+          highlights: ["기본 정보, 선호·관심사, 취업·진로 3개 섹션의 정보 위계 재설계", "디자인/MD 지향점과 프로필 속성을 명확한 타이포그래피로 구조화", "위키 원본(사용자:정민주)과 시각 버전(AI 정민주)을 상호 연결해 버전 아카이브 유지"],
+          externalUrl: "https://dh.aks.ac.kr/~kimseoyun/wiki/index.php/AI_%EC%A0%95%EB%AF%BC%EC%A3%BC"
+        },
+        {
+          id: "proj-design-md", category: "웹·아카이빙", period: "2024 – 2026", role: "리서치 · 포트폴리오 기획",
+          title: "사용자:정민주 위키 기반 디자인·MD 진로 아카이브",
+          summary: "불어불문학의 문화적 감수성과 전 식품자원경제학 복수전공 경험을 토대로, 빅터 파파넥의 인간중심 디자인 철학을 탐구하고 단일 파일형 포트폴리오로 통합했습니다.",
+          stack: "Design Research · Google Gemini · GitHub Pages",
+          highlights: ["인문학·경제학 융합 관점에서 제품/전시 MD 기획 방향성 정리", "LinkedIn 및 GitHub Pages 연동을 위한 무설치 단일 HTML 포트폴리오 설계", "상단 PORTFOLIO_DATA 구조를 통해 향후 전시·MD 작업물을 즉시 추가 가능"],
+          externalUrl: "https://dh.aks.ac.kr/~kimseoyun/wiki/index.php/%EC%82%AC%EC%9A%A9%EC%9E%90:%EC%A0%95%EB%AF%BC%EC%A3%BC"
+        }
+      ],
+      // 7. Neo4j 그래프 데이터 (150개 노드, 242개 관계)
+      neo4jRaw: {
+        classes: ["일자","축제","연예인","학생참여주체","조직"],
+        relTypes: ["HAS_DAY","PERFORMED_IN","OPERATED_BOOTH_IN"],
+        nodes: [
+      [0,"DAY001","2025 day1"],[0,"DAY002","2025 day2"],[0,"DAY003","2025 day3"],[0,"DAY004","2026 day1"],[0,"DAY005","2026 day2"],[0,"DAY006","2026 day3"],[1,"FEST2025","KUdyssey",2025],[1,"FEST2026","Kulimax",2026],
+      [2,"ART001","로시","여성 솔로"],[2,"ART002","이츠","여성 솔로"],[2,"ART003","하현상","남성 솔로"],[2,"ART004","윤하","여성 솔로"],[2,"ART005","체리필터","록 밴드"],[2,"ART006","리센느","걸그룹"],[2,"ART007","IFEYE","걸그룹"],[2,"ART008","비투비","보이그룹"],
+      [2,"ART009","권진아","여성 솔로"],[2,"ART010","투모로우바이투게더","보이그룹"],[2,"ART011","빈지노","힙합"],[2,"ART012","유니스","걸그룹"],[2,"ART013","우디","남성 솔로"],[2,"ART014","아일릿","걸그룹"],[2,"ART015","MEOVV","걸그룹"],[2,"ART016","IVE","걸그룹"],
+      [2,"ART017","대성","남성 솔로"],[2,"ART018","인어미닛","보이그룹"],[2,"ART019","마이티마우스","힙합"],[2,"ART020","코르티스","보이그룹"],[2,"ART021","르세라핌","걸그룹"],[2,"ART022","세이마이네임","걸그룹"],[2,"ART023","이지카이트","여성 솔로"],[2,"ART024","한로로","여성 솔로"],
+      [2,"ART025","프로미스나인","걸그룹"],[2,"ART026","무모한사람들","록 밴드"],[2,"ART027","보이넥스트도어","보이그룹"],[2,"ART028","키키","걸그룹"],[2,"ART029","나상현씨밴드","록 밴드"],[2,"ART030","오드유스","걸그룹"],[2,"ART031","트랜스픽션","록 밴드"],[3,"STU001","김원지","개별참여단체","공연"],
+      [3,"STU002","구름다리확장공사","학부/학과소속단체","공연"],[3,"STU003","크림슨","중앙동아리","공연"],[3,"STU004","TERRA","중앙동아리","공연"],[3,"STU005","여섯줄소리하나","학부/학과소속단체","공연"],[3,"STU006","라온제나","학부/학과소속단체","공연"],[3,"STU007","매달리까","개별참여단체","공연"],[3,"STU008","린킨 박","개별참여단체","공연"],[3,"STU009","재스","중앙동아리","공연"],
+      [3,"STU010","폭삭늙었수다","개별참여단체","공연"],[3,"STU011","접지상태","개별참여단체","공연"],[3,"STU012","인투더쏭","학부/학과소속단체","공연"],[3,"STU013","1905","애기능","공연"],[3,"STU014","안재홍","개별참여단체","공연"],[3,"STU015","생태계교란종","개별참여단체","공연"],[3,"STU016","오칼(0Kcal)","애기능","공연"],[3,"STU017","삼배일보","개별참여단체","공연"],
+      [3,"STU018","와일드아이즈","중앙동아리","공연"],[3,"STU019","하모니즈","개별참여단체","공연"],[3,"STU020","이거하려고졸업미뤘다","개별참여단체","공연"],[3,"STU021","소리하나","학부/학과소속단체","공연"],[3,"STU022","그린파크","개별참여단체","공연"],[3,"STU023","TRUSS","애기능","공연"],[3,"STU024","음악적어리석음으로부터의탈출","개별참여단체","공연"],[3,"STU025","KUDT","중앙동아리","공연"],
+      [3,"STU026","무모한사람들","개별참여단체","공연"],[3,"STU027","LoGS","중앙동아리","공연"],[3,"STU028","승원이한테 팀명정해달라했는데 안정해줌","개별참여단체","공연"],[3,"STU029","웅달쌤","개별참여단체","공연"],[3,"STU030","MOST(모스트)","개별참여단체","공연"],[3,"STU031","박회원밴드","개별참여단체","공연"],[3,"STU032","박정하","개별참여단체","공연"],[3,"STU033","도토리야","개별참여단체","공연"],
+      [3,"STU034","JB","개별참여단체","공연"],[3,"STU035","퀀텀점프(여섯줄 소리하나)","학부/학과소속단체","공연"],[3,"STU036","교직0교시반대운동","개별참여단체","공연"],[3,"STU037","김하영","개별참여단체","공연"],[3,"STU038","최예준할아버지인생최후의끌어치기","개별참여단체","공연"],[3,"STU039","한시오분(01:05)","개별참여단체","공연"],[3,"STU040","감성과파워풀소울풀심쿵로맨틱두바이붐동비빔버터떡이승우밴드","개별참여단체","공연"],[3,"STU041","비(雨)급밴드","개별참여단체","공연"],
+      [3,"STU042","PMS(Perfectly Mad Scientists)","개별참여단체","공연"],[3,"STU043","구도회","중앙동아리","공연"],[3,"STU044","고려대학교고양이쉼터","중앙동아리","비공연"],[3,"STU045","농구부 프런트 어흥","교내소속단체","비공연"],[3,"STU046","학생홍보대사 여울","교내소속단체","비공연"],[3,"STU047","DEKHAUS","학부/학과소속단체","비공연"],[3,"STU048","리필로드","교내소속단체","비공연"],[3,"STU049","무적카메라","학부/학과소속단체","비공연"],
+      [3,"STU050","미소","개별참여단체","비공연"],[3,"STU051","사학과","학부/학과소속단체","비공연"],[3,"STU052","장애학생지원센터 서포터즈 모해","교내소속단체","비공연"],[3,"STU053","퍼블릭스","학부/학과소속단체","비공연"],[3,"STU054","정경대학 호토그래퍼","학부/학과소속단체","비공연"],[3,"STU055","캘리쿠","중앙동아리","비공연"],[3,"STU056","커리손으로먹기연구회","중앙동아리","비공연"],[3,"STU057","크림슨스토어","교내소속단체","비공연"],
+      [3,"STU058","KUSEP","중앙동아리","비공연"],[3,"STU059","네비게이토","애기능","비공연"],[3,"STU060","아이디어마켓","학부/학과소속단체","비공연"],[3,"STU061","소사소시","개별참여단체","비공연"],[3,"STU062","KUSPA","중앙동아리","비공연"],[3,"STU063","DSM","개별참여단체","비공연"],[3,"STU064","평화나비","개별참여단체","비공연"],[3,"STU065","고려대학교 장애인권위원회","교내소속단체","비공연"],
+      [3,"STU066","축구부 프런트 KUFF","교내소속단체","비공연"],[3,"STU067","고대타로","개별참여단체","비공연"],[3,"STU068","KUISA","교내소속단체","비공연"],[3,"STU069","고려대학교 체인지메이커스","교내소속단체","비공연"],[3,"STU070","생명과학대학","학부/학과소속단체","비공연"],[3,"STU071","그림마당","중앙동아리","비공연"],[3,"STU072","KUISA FC","개별참여단체","비공연"],[3,"STU073","미스디렉션","중앙동아리","비공연"],
+      [3,"STU074","인동 고려대지부","개별참여단체","비공연"],[3,"STU075","한사위","학부/학과소속단체 ","비공연"],[3,"STU076","보건정책관리학부","학부/학과소속단체","비공연"],[3,"STU077","UNAI ASPIRE KU","개별참여단체","비공연"],[3,"STU078","고려대학교 코인노래방 소모임","개별참여단체","비공연"],[3,"STU079","후려쳐패밀리","개별참여단체","비공연"],[3,"STU080","고려대학교TV 방송국 KTN","교내소속단체","비공연"],[3,"STU081","산업경영공학부","학부/학과소속단체","비공연"],
+      [3,"STU082","라디안","학부/학과소속단체 ","비공연"],[3,"STU083","BREA:D","개별참여단체","비공연"],[3,"STU084","노어노문학과 봉사동아리 카란다쉬","학부/학과소속단체 ","비공연"],[4,"ORG001","CJ바삭칩","식음료"],[4,"ORG002","스푼","미디어·콘텐츠"],[4,"ORG003","롯데호텔","숙박·관광"],[4,"ORG004","동아제약","의료·헬스케어"],[4,"ORG005","KRUSH","주류·담배"],
+      [4,"ORG006","갤럭시 캠퍼스 스튜디오","IT·통신"],[4,"ORG007","청년피자","식음료"],[4,"ORG008","슈퍼너츠","식음료"],[4,"ORG009","JC빛소망안과","의료·헬스케어"],[4,"ORG010","동아일보","미디어·콘텐츠"],[4,"ORG011","LG유플러스","IT·통신"],[4,"ORG012","카카오게임즈","미디어·콘텐츠"],[4,"ORG013","미래에셋","금융"],
+      [4,"ORG014","CEO인터내셔널","유통·패션·뷰티"],[4,"ORG015","남양 초코에몽","식음료"],[4,"ORG016","리즈랩딜리버리","의료·헬스케어"],[4,"ORG017","네이버웨일","IT·통신"],[4,"ORG018","SHEIN(쉬인)","유통·패션·뷰티"],[4,"ORG019","하이트진로음료","식음료"],[4,"ORG020","존슨앤드존슨","의료·헬스케어"],[4,"ORG021","GS25 데이지라거","주류·담배"],
+      [4,"ORG022","롯데칠성","식음료"],[4,"ORG023","GS안과","의료·헬스케어"],[4,"ORG024","G7커피","식음료"],[4,"ORG025","아이코스","주류·담배"],[4,"ORG026","레드불","식음료"],[4,"ORG027","쿠팡플레이","미디어·콘텐츠"]
+    ],
+        rels: [
+      [0,6,0],[0,6,1],[0,6,2],[0,7,3],[0,7,4],[0,7,5],[1,8,0],[1,9,0],[1,10,0],[1,11,0],[1,12,0],[1,13,1],[1,14,1],[1,15,1],[1,16,1],[1,17,1],[1,17,4],[1,18,1],[1,19,2],[1,20,2],[1,21,2],[1,21,3],
+      [1,22,2],[1,23,2],[1,24,2],[1,25,3],[1,26,3],[1,27,3],[1,28,3],[1,29,4],[1,30,4],[1,31,4],[1,32,4],[1,33,5],[1,34,5],[1,35,5],[1,36,5],[1,37,5],[1,38,5],[1,39,0],[1,40,0],[1,41,0],[1,41,3],[1,42,0],
+      [1,42,3],[1,43,0],[1,44,0],[1,44,3],[1,45,0],[1,46,0],[1,47,1],[1,48,1],[1,49,1],[1,50,1],[1,51,1],[1,51,5],[1,52,1],[1,53,1],[1,54,1],[1,54,4],[1,55,1],[1,56,2],[1,56,4],[1,57,2],[1,58,2],[1,59,2],
+      [1,60,2],[1,61,2],[1,62,2],[1,63,2],[1,63,3],[1,64,2],[1,65,3],[1,66,3],[1,67,3],[1,68,3],[1,69,4],[1,70,4],[1,71,4],[1,72,4],[1,73,4],[1,74,4],[1,75,5],[1,76,5],[1,77,5],[1,78,5],[1,79,5],[1,80,5],
+      [1,81,5],[2,82,0],[2,82,1],[2,82,2],[2,82,5],[2,83,0],[2,84,0],[2,84,1],[2,84,2],[2,84,3],[2,84,4],[2,85,2],[2,86,0],[2,86,1],[2,87,2],[2,87,3],[2,87,4],[2,88,0],[2,88,1],[2,88,2],[2,89,1],[2,89,3],
+      [2,90,0],[2,90,1],[2,90,2],[2,91,0],[2,91,1],[2,91,3],[2,91,4],[2,92,0],[2,92,1],[2,92,3],[2,92,4],[2,93,0],[2,93,1],[2,93,3],[2,93,4],[2,94,0],[2,94,1],[2,94,2],[2,94,3],[2,94,4],[2,94,5],[2,95,1],
+      [2,95,2],[2,95,5],[2,96,1],[2,96,3],[2,96,4],[2,97,0],[2,97,1],[2,97,2],[2,97,4],[2,97,5],[2,98,0],[2,98,4],[2,99,2],[2,100,0],[2,100,1],[2,100,3],[2,101,0],[2,101,1],[2,101,3],[2,101,4],[2,102,0],[2,102,1],
+      [2,102,2],[2,102,3],[2,102,4],[2,102,5],[2,103,0],[2,103,1],[2,103,2],[2,103,3],[2,103,4],[2,104,1],[2,104,2],[2,104,4],[2,104,5],[2,105,0],[2,105,1],[2,105,2],[2,106,4],[2,107,4],[2,108,3],[2,109,4],[2,109,5],[2,110,3],
+      [2,111,3],[2,112,3],[2,113,4],[2,114,3],[2,115,4],[2,116,4],[2,117,4],[2,118,4],[2,119,3],[2,120,3],[2,121,3],[2,121,4],[2,121,5],[2,122,5],[2,123,0],[2,123,1],[2,123,2],[2,124,0],[2,124,1],[2,125,0],[2,125,1],[2,125,2],
+      [2,126,0],[2,126,1],[2,126,2],[2,127,0],[2,127,1],[2,127,2],[2,128,0],[2,128,1],[2,128,2],[2,129,0],[2,129,1],[2,129,2],[2,130,0],[2,130,1],[2,130,2],[2,131,1],[2,131,2],[2,132,1],[2,133,1],[2,133,2],[2,134,1],[2,134,2],
+      [2,135,2],[2,136,2],[2,137,2],[2,138,2],[2,139,3],[2,139,4],[2,140,4],[2,141,5],[2,142,3],[2,142,4],[2,143,3],[2,143,4],[2,144,3],[2,144,4],[2,144,5],[2,145,3],[2,146,3],[2,147,3],[2,147,4],[2,147,5],[2,148,3],[2,149,3]
+    ]
+      }
+    };
+
+    PORTFOLIO_DATA.neo4jGraph = (raw => ({
+      nodes: raw.nodes.map((t, i) => {
+        const c = raw.classes[t[0]], p = { name: t[2], id: t[1], class: c };
+        if (c === "축제") p.year = t[3]; else if (c === "연예인") p.genre = t[3];
+        else if (c === "학생참여주체") { p.orgType = t[3]; p.participationType = t[4]; } else if (c === "조직") p.industry = t[3];
+        return { id: String(i), labels: [c], properties: p };
+      }),
+      relationships: raw.rels.map((r, i) => ({ id: "r" + i, label: raw.relTypes[r[0]], start: String(r[1]), end: String(r[2]) }))
+    }))(PORTFOLIO_DATA.neo4jRaw);
+
+    const $ = id => document.getElementById(id),
+      esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"),
+      G = PORTFOLIO_DATA.neo4jGraph,
+      S = { net:null, nDS:null, eDS:null, lbl:"전체", fest:"all", keep:true, phys:true, sel:null, nMap:new Map(), adj:new Map() };
+
+    const toast = msg => { const e = $("toast-msg"); if (!e) return; e.textContent = msg; e.classList.add("is-visible"); clearTimeout(window.__t); window.__t = setTimeout(() => e.classList.remove("is-visible"), 2200); };
+
+    function renderAbout() {
+      const p = PORTFOLIO_DATA.profile;
+      $("hero-kicker").textContent = p.kicker;
+      $("about-heading").innerHTML = esc(p.headline).replace(esc(p.name), `<span class="editorial-accent">${esc(p.name)}</span>`);
+      $("hero-lead").textContent = p.bio;
+      $("hero-actions").innerHTML = `<a href="${esc(p.wikiUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">자기소개 위키 원문 보기 ↗</a><a href="#projects" class="btn btn-secondary">프로젝트 살펴보기</a><a href="#explorer" class="btn btn-ghost">데이터 탐색 열기</a>`;
+      const img = $("profile-avatar-img"), fb = $("profile-avatar-fallback"); let tried = false;
+      img.onerror = () => { if (!tried && p.avatarFallback && img.src !== p.avatarFallback) { tried = true; img.src = p.avatarFallback; } else { img.style.display = "none"; fb.classList.add("is-visible"); } };
+      img.src = p.avatar || p.avatarFallback;
+      $("media-caption-left").textContent = `${p.name} (${p.englishName})`; $("media-caption-right").textContent = p.captionSub;
+      $("summary-strip").innerHTML = PORTFOLIO_DATA.summaryMetrics.map(m => `<div class="summary-cell"><div class="summary-label">${esc(m.label)}</div><div class="summary-value">${esc(m.value)}</div></div>`).join("");
+      $("timeline-list").innerHTML = PORTFOLIO_DATA.timeline.map(t => `<li class="timeline-item"><div class="timeline-period tabular-nums">${esc(t.period)}</div><div><div class="timeline-title">${esc(t.title)}</div><p class="timeline-desc">${esc(t.description)}</p></div></li>`).join("");
+      $("preferences-grid").innerHTML = PORTFOLIO_DATA.preferences.map(k => `<div class="kv-item"><span class="kv-key">${esc(k.key)}</span><span class="kv-val">${esc(k.value)}</span></div>`).join("");
+      const st = $("contact-stack");
+      st.innerHTML = PORTFOLIO_DATA.contacts.filter(c => c.enabled).map(c => `<div class="contact-row"><div class="contact-info"><div class="contact-type">${esc(c.type)}</div><div class="contact-value">${esc(c.label)}</div></div><div class="contact-actions">${c.copyText ? `<button type="button" class="mini-btn" data-copy="${esc(c.copyText)}">복사</button>` : ""}${c.url ? `<a href="${esc(c.url)}" ${c.url.startsWith("http") ? 'target="_blank" rel="noopener noreferrer"' : ""} class="mini-btn">${esc(c.actionLabel || "열기")} ↗</a>` : ""}</div></div>`).join("");
+      st.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => { const t = b.dataset.copy; try { await navigator.clipboard.writeText(t); toast(`복사되었습니다: ${t}`); } catch { toast(`이메일 주소: ${t}`); } });
+      $("footer-copy").textContent = `© ${new Date().getFullYear()} ${p.name} (${p.englishName})`;
+    }
+
+    let projCat = "전체";
+    function renderProjects() {
+      const cats = ["전체", ...new Set(PORTFOLIO_DATA.projects.map(p => p.category))], bar = $("project-filters");
+      bar.innerHTML = cats.map(c => `<button type="button" class="filter-tab ${c === projCat ? "is-active" : ""}" data-cat="${esc(c)}" role="tab" aria-selected="${c === projCat}">${esc(c)}</button>`).join("");
+      bar.querySelectorAll(".filter-tab").forEach(b => b.onclick = () => { projCat = b.dataset.cat; renderProjects(); });
+      const list = projCat === "전체" ? PORTFOLIO_DATA.projects : PORTFOLIO_DATA.projects.filter(p => p.category === projCat), grid = $("projects-grid");
+      grid.innerHTML = list.map(p => `<article class="project-card"><div><div class="project-meta"><span>${esc(p.category)}</span><span aria-hidden="true">·</span><span class="tabular-nums">${esc(p.period)}</span><span aria-hidden="true">·</span><span>${esc(p.role)}</span></div><h3 class="project-title">${esc(p.title)}</h3><p class="project-summary">${esc(p.summary)}</p></div><div class="project-footer"><span class="project-stack">${esc(p.stack)}</span><div class="project-card-actions">${p.exploreAction ? `<button type="button" class="mini-btn" data-jump="${esc(p.exploreAction.festivalFilter || "all")}">${esc(p.exploreAction.label)}</button>` : ""}<button type="button" class="mini-btn" data-pid="${esc(p.id)}">상세 보기</button></div></div></article>`).join("");
+      grid.querySelectorAll("[data-pid]").forEach(b => b.onclick = () => openModal(b.dataset.pid));
+      grid.querySelectorAll("[data-jump]").forEach(b => b.onclick = () => { S.lbl = "전체"; S.fest = b.dataset.jump || "all"; renderFilters(); applyFilter(); $("explorer")?.scrollIntoView({ behavior: "smooth" }); });
+    }
+
+    function openModal(id) {
+      const p = PORTFOLIO_DATA.projects.find(x => x.id === id); if (!p) return;
+      $("modal-meta").innerHTML = `<span>${esc(p.category)}</span><span>·</span><span class="tabular-nums">${esc(p.period)}</span><span>·</span><span>${esc(p.role)}</span>`;
+      $("modal-title").textContent = p.title; $("modal-desc").textContent = p.summary;
+      $("modal-highlights").innerHTML = (p.highlights || []).map(h => `<li>${esc(h)}</li>`).join("");
+      const act = $("modal-actions"); act.innerHTML = "";
+      if (p.exploreAction) { const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-primary"; b.textContent = p.exploreAction.label; b.onclick = () => { closeModal(); S.lbl = "전체"; S.fest = p.exploreAction.festivalFilter || "all"; renderFilters(); applyFilter(); $("explorer")?.scrollIntoView({ behavior: "smooth" }); }; act.appendChild(b); }
+      if (p.externalUrl) { const a = document.createElement("a"); a.href = p.externalUrl; a.target = "_blank"; a.rel = "noopener noreferrer"; a.className = "btn btn-secondary"; a.textContent = "관련 문서 열기 ↗"; act.appendChild(a); }
+      $("project-modal").classList.add("is-open");
+    }
+    const closeModal = () => $("project-modal").classList.remove("is-open");
+
+    // 무채색 그래프 노드 팔레트 (명도·형태로 5개 클래스 구분)
+    const L_STY = {
+      "축제": { color:{ background:"#111113", border:"#000000", highlight:{ background:"#27272a", border:"#000000" } }, font:{ color:"#ffffff", size:15, face:"Noto Sans KR" }, shape:"box", margin:10, size:26 },
+      "일자": { color:{ background:"#52525b", border:"#27272a", highlight:{ background:"#3f3f46", border:"#111113" } }, font:{ color:"#ffffff", size:13, face:"Noto Sans KR" }, shape:"ellipse", size:20 },
+      "연예인": { color:{ background:"#d4d4d8", border:"#27272a", highlight:{ background:"#a1a1aa", border:"#111113" } }, font:{ color:"#111113", size:12, face:"Noto Sans KR" }, shape:"dot", size:15 },
+      "학생참여주체": { color:{ background:"#f4f4f5", border:"#52525b", highlight:{ background:"#e4e4e7", border:"#111113" } }, font:{ color:"#18181b", size:11, face:"Noto Sans KR" }, shape:"dot", size:13 },
+      "조직": { color:{ background:"#a1a1aa", border:"#27272a", highlight:{ background:"#71717a", border:"#111113" } }, font:{ color:"#111113", size:12, face:"Noto Sans KR" }, shape:"diamond", size:14 }
+    };
+    const P_KO = { name:"이름 (name)", id:"식별 ID (id)", class:"분류 (class)", year:"연도 (year)", genre:"장르 (genre)", orgType:"단체 유형 (orgType)", participationType:"참여 형태 (participationType)", industry:"산업군 (industry)" };
+
+    function buildIndex() {
+      S.nMap.clear(); S.adj.clear();
+      G.nodes.forEach(n => { S.nMap.set(n.id, n); S.adj.set(n.id, []); });
+      G.relationships.forEach(r => { S.adj.get(r.start)?.push({ r, nb:r.end, dir:"out" }); S.adj.get(r.end)?.push({ r, nb:r.start, dir:"in" }); });
+    }
+
+    function filterGraph() {
+      let allow = new Set(G.nodes.map(n => n.id));
+      if (S.fest !== "all") {
+        const sc = new Set([S.fest]); (S.adj.get(S.fest) || []).forEach(a => { if (a.r.label === "HAS_DAY") sc.add(a.nb); });
+        allow = new Set(sc); G.relationships.forEach(r => { if (sc.has(r.end)) allow.add(r.start); if (sc.has(r.start)) allow.add(r.end); });
+      }
+      let vis = new Set();
+      if (S.lbl === "전체") vis = new Set(allow);
+      else {
+        G.nodes.forEach(n => { if (allow.has(n.id) && n.labels.includes(S.lbl)) vis.add(n.id); });
+        if (S.keep) {
+          const ex = new Set();
+          G.relationships.forEach(r => { if (vis.has(r.start) && allow.has(r.end)) ex.add(r.end); if (vis.has(r.end) && allow.has(r.start)) ex.add(r.start); });
+          G.nodes.forEach(n => { if (ex.has(n.id) && n.labels.includes("일자")) (S.adj.get(n.id) || []).forEach(a => { if (a.r.label === "HAS_DAY" && allow.has(a.nb)) ex.add(a.nb); }); });
+          ex.forEach(id => vis.add(id));
+        }
+      }
+      return { fn: G.nodes.filter(n => vis.has(n.id)), fe: G.relationships.filter(r => vis.has(r.start) && vis.has(r.end)) };
+    }
+
+    const toVN = n => { const l = n.labels[0] || "학생참여주체", s = L_STY[l] || L_STY["학생참여주체"], nm = n.properties.name || n.id; return { id:n.id, label:nm.length > 14 ? nm.slice(0,13) + "…" : nm, title:`${nm} (${l})`, shape:s.shape, size:s.size, color:s.color, font:s.font, margin:s.margin || 6, borderWidth:1.5 }; };
+    const toVE = r => ({ id:r.id, from:r.start, to:r.end, title:r.label, arrows:{ to:{ enabled:true, scaleFactor:.45 } }, color:{ color:"#d4d4d8", highlight:"#111113", hover:"#52525b" }, width:1.1, smooth:{ type:"continuous" } });
+
+    function renderFilters() {
+      const cnt = { "전체":G.nodes.length, "축제":0, "일자":0, "연예인":0, "학생참여주체":0, "조직":0 };
+      G.nodes.forEach(n => { if (cnt[n.labels[0]] !== undefined) cnt[n.labels[0]]++; });
+      const lb = $("label-filter-bar"), fb = $("festival-filter-bar");
+      lb.innerHTML = Object.entries(cnt).map(([l, c]) => `<button type="button" class="filter-tab tabular-nums ${S.lbl === l ? "is-active" : ""}" data-l="${esc(l)}">${esc(l)} (${c})</button>`).join("");
+      lb.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { S.lbl = b.dataset.l; renderFilters(); applyFilter(); });
+      fb.innerHTML = [{ id:"all", t:"전체 축제" }, { id:"6", t:"2025 KUdyssey" }, { id:"7", t:"2026 Kulimax" }].map(o => `<button type="button" class="filter-tab ${S.fest === o.id ? "is-active" : ""}" data-f="${o.id}">${esc(o.t)}</button>`).join("");
+      fb.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { S.fest = b.dataset.f; renderFilters(); applyFilter(); });
+    }
+
+    function applyFilter() {
+      if (!S.nDS || !S.eDS) return;
+      const { fn, fe } = filterGraph();
+      S.nDS.clear(); S.eDS.clear(); S.nDS.add(fn.map(toVN)); S.eDS.add(fe.map(toVE));
+      $("graph-visible-stats").textContent = `표시 중: 노드 ${fn.length} · 관계 ${fe.length}`;
+      if (S.sel && !fn.some(n => n.id === S.sel)) { S.sel = null; renderInsp(null); }
+      if (S.net) setTimeout(() => S.net.fit({ animation:{ duration:350, easingFunction:"easeOutQuad" } }), 120);
+    }
+
+    function focusNode(id) {
+      const n = S.nMap.get(id); if (!n) return;
+      if (S.nDS && !S.nDS.get(id)) { S.lbl = "전체"; S.fest = "all"; renderFilters(); applyFilter(); }
+      S.sel = id; renderInsp(n);
+      if (S.net) { S.net.selectNodes([id]); S.net.focus(id, { scale:1.25, animation:{ duration:420, easingFunction:"easeInOutQuad" } }); }
+    }
+
+    function renderInsp(n) {
+      const p = $("node-inspector");
+      if (!n) {
+        const sm = [{id:"6",t:"KUdyssey (2025)"},{id:"7",t:"Kulimax (2026)"},{id:"23",t:"IVE"},{id:"17",t:"투모로우바이투게더"},{id:"82",t:"고려대학교고양이쉼터"},{id:"128",t:"갤럭시 캠퍼스 스튜디오"}];
+        p.innerHTML = `<div class="inspector-head"><div class="inspector-kicker">노드 정보 패널</div><h3 class="inspector-title">노드를 선택해 속성을 확인하세요</h3><p class="inspector-sub">그래프의 노드를 클릭하거나 검색하면 상세 속성과 연결 관계가 표시됩니다.</p></div><table class="prop-table tabular-nums"><tr><th>전체 노드</th><td>${G.nodes.length}개 (5개 클래스)</td></tr><tr><th>전체 관계</th><td>${G.relationships.length}개 (3개 유형)</td></tr><tr><th>포함 축제</th><td>2025 KUdyssey · 2026 Kulimax</td></tr></table><div><h4 class="neighbor-section-title">주요 탐색 시작점</h4><div class="quick-picks">${sm.map(s => `<button type="button" class="quick-pick-btn" data-fn="${s.id}">${esc(s.t)}</button>`).join("")}</div></div>`;
+      } else {
+        const rows = Object.entries(n.properties || {}).map(([k, v]) => `<tr><th>${esc(P_KO[k] || k)}</th><td>${esc(v)}</td></tr>`).join(""), cs = S.adj.get(n.id) || [];
+        p.innerHTML = `<div class="inspector-head"><div class="inspector-kicker">${esc(n.labels.join(", "))}</div><h3 class="inspector-title">${esc(n.properties.name || n.id)}</h3><p class="inspector-sub tabular-nums">Neo4j ID #${esc(n.id)} · Code ${esc(n.properties.id || "-")}</p></div><div><h4 class="neighbor-section-title">노드 속성 (Properties)</h4><table class="prop-table">${rows}</table></div><div><h4 class="neighbor-section-title tabular-nums">연결된 관계 및 이웃 (${cs.length})</h4><div class="neighbor-list">${cs.length === 0 ? '<p style="font-size:.86rem;color:var(--muted);margin:0;">연결된 노드가 없습니다.</p>' : cs.map(c => { const nb = S.nMap.get(c.nb); return nb ? `<button type="button" class="neighbor-btn" data-fn="${esc(nb.id)}"><span>${esc(nb.properties.name || nb.id)} <span style="color:var(--muted);font-size:.78rem;">(${esc(nb.labels[0])})</span></span><span class="neighbor-rel">${c.dir === "out" ? "→" : "←"} ${esc(c.r.label)}</span></button>` : ""; }).join("")}</div></div>`;
+      }
+      p.querySelectorAll("[data-fn]").forEach(b => b.onclick = () => focusNode(b.dataset.fn));
+    }
+
+    function setupSearch() {
+      const inp = $("graph-search-input"), clr = $("graph-search-clear"), dd = $("graph-search-dropdown");
+      const upd = val => {
+        const q = val.trim().toLowerCase(); clr.classList.toggle("is-visible", q.length > 0);
+        if (!q) { dd.classList.remove("is-open"); dd.innerHTML = ""; return; }
+        const hits = G.nodes.filter(n => [n.properties.name, n.properties.id, n.properties.genre, n.properties.orgType, n.properties.industry, n.properties.participationType, n.labels.join(" ")].filter(Boolean).join(" ").toLowerCase().includes(q)).slice(0, 15);
+        dd.innerHTML = hits.length === 0 ? `<div class="search-result-item" style="cursor:default;color:var(--muted);">일치하는 노드가 없습니다.</div>` : hits.map(n => `<button type="button" class="search-result-item" data-sp="${esc(n.id)}"><span>${esc(n.properties.name)}</span><span class="search-result-meta">${esc(n.labels[0])} · ${esc(n.properties.genre || n.properties.industry || n.properties.orgType || n.labels[0])}</span></button>`).join("");
+        dd.querySelectorAll("[data-sp]").forEach(b => b.onclick = () => { dd.classList.remove("is-open"); focusNode(b.dataset.sp); });
+        dd.classList.add("is-open");
+      };
+      inp.oninput = e => upd(e.target.value); inp.onfocus = e => { if (e.target.value.trim()) upd(e.target.value); };
+      inp.onkeydown = e => { if (e.key === "Enter") { const f = dd.querySelector("[data-sp]"); if (f) { e.preventDefault(); dd.classList.remove("is-open"); focusNode(f.dataset.sp); } } else if (e.key === "Escape") dd.classList.remove("is-open"); };
+      clr.onclick = () => { inp.value = ""; upd(""); inp.focus(); };
+      document.addEventListener("click", e => { if (!e.target.closest(".search-box-wrap")) dd.classList.remove("is-open"); });
+    }
+
+    function initVis() {
+      if (S.net) return;
+      const ct = $("neo4j-network"), fb = $("graph-fallback-notice");
+      if (typeof window.vis === "undefined") {
+        if (!$("vis-fallback-script")) {
+          const s = document.createElement("script"); s.id = "vis-fallback-script";
+          s.src = "https://cdn.jsdelivr.net/npm/vis-network@9.1.9/standalone/umd/vis-network.min.js";
+          s.onload = initVis; s.onerror = () => fb.classList.add("is-visible"); document.head.appendChild(s);
+        }
+        return;
+      }
+      fb.classList.remove("is-visible");
+      const { fn, fe } = filterGraph();
+      S.nDS = new vis.DataSet(fn.map(toVN)); S.eDS = new vis.DataSet(fe.map(toVE));
+      S.net = new vis.Network(ct, { nodes:S.nDS, edges:S.eDS }, {
+        autoResize:false, width:"100%", height:"100%",
+        interaction:{ hover:true, tooltipDelay:180, navigationButtons:false, keyboard:true, zoomView:true, dragView:true, dragNodes:true },
+        physics:{ enabled:true, solver:"forceAtlas2Based", forceAtlas2Based:{ gravitationalConstant:-46, centralGravity:.008, springLength:115, springConstant:.06, damping:.45, avoidOverlap:.45 }, stabilization:{ iterations:160, updateInterval:25 } },
+        edges:{ font:{ size:10, color:"#71717a", align:"middle" } }
+      });
+      let raf = null, lw = ct.clientWidth, lh = ct.clientHeight;
+      const sync = () => { if (raf) cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (!S.net) return; const w = ct.clientWidth, h = ct.clientHeight; if (w > 0 && h > 0 && (w !== lw || h !== lh)) { lw = w; lh = h; S.net.setSize(w + "px", h + "px"); S.net.redraw(); } }); };
+      if (typeof ResizeObserver !== "undefined") new ResizeObserver(sync).observe(ct); else window.addEventListener("resize", sync);
+      S.net.on("click", p => { if (p.nodes.length > 0) { S.sel = String(p.nodes[0]); renderInsp(S.nMap.get(S.sel) || null); } else { S.sel = null; renderInsp(null); } });
+      S.net.once("stabilizationIterationsDone", () => S.net.fit({ animation:{ duration:400, easingFunction:"easeOutQuad" } }));
+      $("keep-structure-toggle").onchange = e => { S.keep = e.target.checked; applyFilter(); };
+      $("btn-fit-graph").onclick = () => S.net?.fit({ animation:{ duration:350, easingFunction:"easeOutQuad" } });
+      $("btn-toggle-physics").onclick = e => { S.phys = !S.phys; S.net?.setOptions({ physics:{ enabled:S.phys } }); e.target.textContent = S.phys ? "물리엔진 일시정지" : "물리엔진 재개"; };
+      $("btn-reset-graph").onclick = () => { S.lbl = "전체"; S.fest = "all"; S.sel = null; $("graph-search-input").value = ""; $("graph-search-clear").classList.remove("is-visible"); renderFilters(); applyFilter(); renderInsp(null); };
+      $("btn-zoom-in").onclick = () => S.net && S.net.moveTo({ scale:Math.min(S.net.getScale()*1.28, 3), animation:{ duration:200 } });
+      $("btn-zoom-out").onclick = () => S.net && S.net.moveTo({ scale:Math.max(S.net.getScale()*.78, .2), animation:{ duration:200 } });
+    }
+
+    function setupSpy() {
+      const links = document.querySelectorAll(".nav-link[data-nav]");
+      const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) links.forEach(l => l.classList.toggle("is-active", l.dataset.nav === en.target.id)); }), { rootMargin:"-30% 0px -55% 0px" });
+      ["about", "projects", "explorer"].forEach(id => { const el = $(id); if (el) io.observe(el); });
+      $("home-logo-btn").onclick = e => { e.preventDefault(); window.scrollTo({ top:0, behavior:"smooth" }); };
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderAbout(); renderProjects(); buildIndex(); renderFilters(); renderInsp(null); setupSearch(); setupSpy();
+      $("modal-close-btn").onclick = closeModal;
+      $("project-modal").onclick = e => { if (e.target.id === "project-modal") closeModal(); };
+      document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+      if (typeof window.vis !== "undefined") initVis(); else window.addEventListener("load", initVis);
+    });
+  </script>
+</body>
+</html>
